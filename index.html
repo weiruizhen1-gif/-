@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报价计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 32px 24px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 32px 24px;
+        }
+
+        .customer-info {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .customer-info label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .customer-info input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .customer-info input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        td input, td select {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        td input:focus, td select:focus {
+            border-color: #2563eb;
+        }
+
+        .remove-btn {
+            padding: 6px 12px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #dc2626;
+        }
+
+        .add-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+        }
+
+        .add-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .results {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-row:last-of-type {
+            border-bottom: none;
+            padding-top: 16px;
+            margin-top: 8px;
+            border-top: 2px solid #2563eb;
+        }
+
+        .result-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .result-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .tax-tag {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+        }
+
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn.copied {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        @media (max-width: 768px) {
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .card {
+                box-shadow: none;
+            }
+            
+            .add-btn, .remove-btn, .button-group {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>💰 报价计算器</h1>
+                <p>快速计算产品报价</p>
+            </div>
+            <div class="content">
+                <!-- 客户信息 -->
+                <div class="customer-info">
+                    <label for="customerName">客户名称</label>
+                    <input type="text" id="customerName" placeholder="请输入客户名称" value="示例客户">
+                </div>
+
+                <!-- 产品表格 -->
+                <div class="table-container">
+                    <table id="productTable">
+                        <thead>
+                            <tr>
+                                <th>产品名称</th>
+                                <th>产品规格</th>
+                                <th>数量</th>
+                                <th>单价 (元)</th>
+                                <th>折扣率 (%)</th>
+                                <th>小计 (元)</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productList">
+                            <!-- 动态生成产品行 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 添加产品按钮 -->
+                <button class="add-btn" id="addBtn">➕ 添加产品</button>
+
+                <!-- 结果展示 -->
+                <div class="results">
+                    <div class="result-row">
+                        <span class="result-label">总折扣金额</span>
+                        <span class="result-value" id="totalDiscountAmount">¥0.00</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">总价</span>
+                        <span class="result-value" id="totalPrice">¥0.00</span>
+                    </div>
+                </div>
+
+                <!-- 按钮组 -->
+                <div class="button-group">
+                    <button class="btn btn-copy" id="copyBtn">📋 复制报价单</button>
+                    <button class="btn btn-print" id="printBtn">🖨️ 打印/PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const productList = document.getElementById('productList');
+        const addBtn = document.getElementById('addBtn');
+        const customerNameInput = document.getElementById('customerName');
+        const totalDiscountAmountElement = document.getElementById('totalDiscountAmount');
+        const totalPriceElement = document.getElementById('totalPrice');
+        const copyBtn = document.getElementById('copyBtn');
+        const printBtn = document.getElementById('printBtn');
+
+        const specifications = ['标准规格', '小型', '中型', '大型', '定制'];
+
+        let productCount = 0;
+
+        function createProductRow() {
+            productCount++;
+            const tr = document.createElement('tr');
+            tr.id = `product-${productCount}`;
+            tr.innerHTML = `
+                <td><input type="text" class="product-name" placeholder="产品名称" value="示例产品${productCount}"></td>
+                <td>
+                    <select class="product-spec">
+                        ${specifications.map(spec => `<option value="${spec}">${spec}</option>`).join('')}
+                    </select>
+                </td>
+                <td><input type="number" class="quantity" placeholder="数量" value="1" min="1"></td>
+                <td><input type="number" class="unit-price" placeholder="单价" value="100" min="0" step="0.01"></td>
+                <td><input type="number" class="discount" placeholder="折扣率" value="0" min="0" max="100" step="0.1"></td>
+                <td class="subtotal">¥0.00</td>
+                <td><button class="remove-btn">删除</button></td>
+            `;
+
+            const removeBtn = tr.querySelector('.remove-btn');
+            removeBtn.addEventListener('click', () => {
+                tr.remove();
+                calculateAll();
+            });
+
+            const inputs = tr.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    calculateAll();
+                });
+                
+                if (input.classList.contains('discount')) {
+                    input.addEventListener('blur', () => {
+                        const discountValue = parseFloat(input.value) || 0;
+                        if (discountValue < 50) {
+                            if (!confirm(`折扣率 ${discountValue}% 低于 50%，确认继续？`)) {
+                                input.value = 50;
+                                calculateAll();
+                            }
+                        }
+                    });
+                }
+            });
+
+            productList.appendChild(tr);
+            calculateAll();
+        }
+
+        function calculateAll() {
+            let totalSubtotal = 0;
+            let totalOriginalAmount = 0;
+
+            const rows = productList.querySelectorAll('tr');
+            rows.forEach(row => {
+                const quantityInput = row.querySelector('.quantity');
+                const unitPriceInput = row.querySelector('.unit-price');
+                const discountInput = row.querySelector('.discount');
+                const subtotalTd = row.querySelector('.subtotal');
+
+                if (quantityInput && unitPriceInput && discountInput && subtotalTd) {
+                    const quantity = parseFloat(quantityInput.value) || 0;
+                    const unitPrice = parseFloat(unitPriceInput.value) || 0;
+                    const discount = parseFloat(discountInput.value) || 0;
+
+                    const originalAmount = quantity * unitPrice;
+                    const subtotal = quantity * unitPrice * (discount / 100);
+
+                    subtotalTd.textContent = `¥${subtotal.toFixed(2)}`;
+
+                    totalSubtotal += subtotal;
+                    totalOriginalAmount += originalAmount;
+                }
+            });
+
+            const totalDiscountAmount = totalOriginalAmount - totalSubtotal;
+            
+            let totalPriceHtml = `¥${totalSubtotal.toFixed(2)}`;
+            if (totalSubtotal > 1000) {
+                totalPriceHtml += '<span class="tax-tag">含税</span>';
+            }
+
+            totalDiscountAmountElement.textContent = `¥${totalDiscountAmount.toFixed(2)}`;
+            totalPriceElement.innerHTML = totalPriceHtml;
+        }
+
+        function copyQuote() {
+            const customerName = customerNameInput.value || '未填写客户';
+            const date = new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+            let quoteText = `报价单
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+客户名称：${customerName}
+日期：${date}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+`;
+            
+            const rows = productList.querySelectorAll('tr');
+            let itemNumber = 1;
+            let totalSubtotal = 0;
+            let totalOriginalAmount = 0;
+            
+            rows.forEach(row => {
+                const nameInput = row.querySelector('.product-name');
+                const specSelect = row.querySelector('.product-spec');
+                const quantityInput = row.querySelector('.quantity');
+                const unitPriceInput = row.querySelector('.unit-price');
+                const discountInput = row.querySelector('.discount');
+                
+                if (nameInput && quantityInput && unitPriceInput && discountInput) {
+                    const name = nameInput.value || '未填写产品';
+                    const spec = specSelect ? specSelect.value : '标准规格';
+                    const quantity = parseFloat(quantityInput.value) || 0;
+                    const unitPrice = parseFloat(unitPriceInput.value) || 0;
+                    const discount = parseFloat(discountInput.value) || 0;
+                    
+                    const originalAmount = quantity * unitPrice;
+                    const subtotal = quantity * unitPrice * (discount / 100);
+                    
+                    quoteText += `
+${itemNumber}. ${name}
+   规格：${spec}
+   数量：${quantity}
+   单价：¥${unitPrice.toFixed(2)}
+   折扣：${discount}%
+   小计：¥${subtotal.toFixed(2)}
+`;
+                    
+                    itemNumber++;
+                    totalSubtotal += subtotal;
+                    totalOriginalAmount += originalAmount;
+                }
+            });
+            
+            const totalDiscountAmount = totalOriginalAmount - totalSubtotal;
+            const taxNote = totalSubtotal > 1000 ? '（含税）' : '';
+            
+            quoteText += `
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+总折扣金额：¥${totalDiscountAmount.toFixed(2)}
+总价：¥${totalSubtotal.toFixed(2)}${taxNote}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+`;
+
+            navigator.clipboard.writeText(quoteText).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✅ 已复制！';
+                copyBtn.classList.add('copied');
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('复制失败:', err);
+                alert('复制失败，请手动复制');
+            });
+        }
+
+        function printQuote() {
+            window.print();
+        }
+
+        addBtn.addEventListener('click', createProductRow);
+        copyBtn.addEventListener('click', copyQuote);
+        printBtn.addEventListener('click', printQuote);
+
+        createProductRow();
+    </script>
+</body>
+</html>
